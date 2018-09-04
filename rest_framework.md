@@ -1,7 +1,7 @@
 # django REST framework란
 <div align = "center">
     <img src = "http://www.django-rest-framework.org/img/logo.png"alt = "logo">
-</ div>
+</div>
 
  - Django REST framework는 Web APIs 구축 툴킷
  - Django REST framwwork를 사용하는 메리트
