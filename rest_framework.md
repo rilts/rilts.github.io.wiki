@@ -90,8 +90,11 @@ urlpatterns = [
     url(r'^api/', include('app.urls'))
 ]
 ```
-
 ---
 # 참고 사이트
  - http://www.django-rest-framework.org/#
  - https://github.com/encode/django-rest-framework/tree/master
+
+---
+# 원문
+ - https://gist.github.com/gtaiyou24/64db342ddab0395f91f5a745c12a718e
