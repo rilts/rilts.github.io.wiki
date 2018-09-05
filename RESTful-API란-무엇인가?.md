@@ -38,3 +38,6 @@
  - [REST 에 대한 조사 요약](http://d.hatena.ne.jp/LukeSilvia/20091025/p1)
  - [Web API란 무엇인가](http://qiita.com/NagaokaKenichi/items/df4c8455ab527aeacf02)
  - [REST에 대한 7가지 오해](http://www.sakimura.org/2011/11/1289/)
+
+# 원문
+https://qiita.com/NagaokaKenichi/items/0647c30ef596cedf4bf2
