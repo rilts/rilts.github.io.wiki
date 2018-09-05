@@ -17,10 +17,10 @@
 
 # RESTful한 API란
 djnago REST framework는 RESTful API에 기반한 프레임 워크이다. 때문에 RESTful이 무엇인지를 아는 것은 개발에 중요한 것이다.
- - [RESTful API 란 무엇인가 - Qiita (http://qiita.com/NagaokaKenichi/items/0647c30ef596cedf4bf2)
- - [Web API 란 무엇인가 - Qiita (http://qiita.com/NagaokaKenichi/items/df4c8455ab527aeacf02#%E8%A8%AD%E8%A8%88%E3%81%AE%E7%BE%8E%E3%81%97%E3%81%84web-api%E3%81%AF%E4%BD%BF%E3%81%84%E3%82%84%E3%81%99%E3%81%84)
- - [REST API 란? - API 설계의 포인트 - 사용하면 안되는 코드 (http://wp.tech-style.info/archives/683)
- - [Restful api 설계 입문 - SlideShare (https://www.slideshare.net/MonstarLabInc/rest-ful-api)
+ - [RESTful API 란 무엇인가] - [Qiita](http://qiita.com/NagaokaKenichi/items/0647c30ef596cedf4bf2)
+ - [Web API 란 무엇인가] - [Qiita](http://qiita.com/NagaokaKenichi/items/df4c8455ab527aeacf02#%E8%A8%AD%E8%A8%88%E3%81%AE%E7%BE%8E%E3%81%97%E3%81%84web-api%E3%81%AF%E4%BD%BF%E3%81%84%E3%82%84%E3%81%99%E3%81%84)
+ - [REST API 란?] - [API 설계의 포인트 - 사용하면 안되는 코드](http://wp.tech-style.info/archives/683)
+ - [Restful api 설계 입문] - [SlideShare](https://www.slideshare.net/MonstarLabInc/rest-ful-api)
 
 
 # REST API의 구축 방법
