@@ -1,21 +1,26 @@
-# Tutorial 1: Serialization
-= Introduction
+Tutorial 1: Serialization
+====
+Introduction
+----
 This tutorial will cover creating a simple pastebin code highlighting Web API. Along the way it will introduce the various components that make up REST framework, and give you a comprehensive understanding of how everything fits together.
 
 The tutorial is fairly in-depth, so you should probably get a cookie and a cup of your favorite brew before getting started. If you just want a quick overview, you should head over to the quickstart documentation instead.
-
+* * *
 Note: The code for this tutorial is available in the tomchristie/rest-framework-tutorial repository on GitHub. The completed implementation is also online as a sandbox version for testing, available here.
-
+* * *
 Setting up a new environment
+----
 Before we do anything else we'll create a new virtual environment, using virtualenv. This will make sure our package configuration is kept nicely isolated from any other projects we're working on.
-
+```py
 virtualenv env
 source env/bin/activate
+```
 Now that we're inside a virtualenv environment, we can install our package requirements.
-
+```py
 pip install django
 pip install djangorestframework
 pip install pygments  # We'll be using this for the code highlighting
+```
 Note: To exit the virtualenv environment at any time, just type deactivate. For more information see the virtualenv documentation.
 
 Getting started
