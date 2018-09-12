@@ -5,10 +5,9 @@ git으로 관리하고 싶지 않은 파일들은 .gitignore 에 명시함으로
 Apply .gitignore
 아래의 git 명령들을 실행해주면 .gitignore의 파일들이 적용되어 원격 저장소에서 사라진다.
 
-'''
-shell''
+```
 $ git rm -r --cached .
 $ git add .
 $ git commit -m "Apply .gitignore"
 $ git push
-'''
+```
