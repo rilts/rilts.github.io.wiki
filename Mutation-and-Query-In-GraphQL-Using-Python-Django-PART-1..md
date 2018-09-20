@@ -52,7 +52,8 @@ urlpatterns = [
 
 ]
 ```
-위 내용에서 **graphiql=True** 로 설정한 부분이 장고에게 GraphQL 툴 화면을 설정하는 부분이다. 서버가 돌아갈 때 __http://localhost:8000/graphql__로 접속하면 화면을 볼수 있다.
+위 내용에서 **graphiql=True** 로 설정한 부분이 장고에게 GraphQL 툴 화면을 설정하는 부분이다. 서버가 돌아갈 때 
+ **localhost:8000/graphql**로 접속하면 화면을 볼수 있다.
 ![GraphQL화면](https://cdn-images-1.medium.com/max/800/1*JmadlcqW_rSZWol_2viAyQ.png)
 
 ### Django-Server-Implementation(GraphQL)
@@ -124,7 +125,7 @@ schema = graphene.Schema(query=Query,)
 
 당신은 Django 관리자를 사용하여 모델을 간단히 채워서 자신이 가지고있는 것을 쿼리 할 수 ​​있습니다. 이 예제에서는 책 모델을 쿼리합니다.
 
-셸에서 **python manage.py runserver** 이 명령을 실행하고 http://localhost:8000/graphql을 입력하여 브라우저에 화면을 표시합니다.
+셸에서 **python manage.py runserver** 이 명령을 실행하고 **localhost:8000/graphql**을 입력하여 브라우저에 화면을 표시합니다.
 ![GraphQL화면](https://cdn-images-1.medium.com/max/1600/1*lKRIyuaBSkhN-7fvL-CY5g.png)
 
 모든 Book을 서버에 쿼리하기 위해 대화형 콘솔에서 아래를 실행합니다.
@@ -182,7 +183,7 @@ query 키워드 다음에 "BookById"라는 이름을 지정할 수 있습니다.
   }
 }
 ```
-아직 끝난거야? 아니? 글쎄요, 당장은 어쩌면 우리는 여전히 Python / Django를 사용하여 GraphQL에서 Mutation을 살펴 보겠습니다.
+아직 끝난거야? 아니? 글쎄요, 당장은 어쩌면 우리는 여전히 Python/Django를 사용하여 GraphQL에서 Mutation을 살펴 보겠습니다.
 
 이 정보가 도움이된다고 생각하면 좋아하고 공유하는 것을 잊지 마십시오.
 
