@@ -196,4 +196,6 @@ Query Variable
 
 이 게시물을 읽고 공유하는 데 대해 감사하고 읽고 있습니다.
 
+---
+## 원문
 [원문](https://medium.com/@jamesvaresamuel/mutation-and-query-in-graphql-using-python-django-part-2-79d9852a1092)
