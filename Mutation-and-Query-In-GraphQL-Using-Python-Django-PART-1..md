@@ -187,4 +187,6 @@ query 키워드 다음에 "BookById"라는 이름을 지정할 수 있습니다.
 
 이 정보가 도움이된다고 생각하면 좋아하고 공유하는 것을 잊지 마십시오.
 
+---
+# 원문
 [원문](https://medium.com/@jamesvaresamuel/mutation-and-query-in-graphql-using-python-django-part-1-5bd4bce2b2a3)
