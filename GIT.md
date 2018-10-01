@@ -19,3 +19,8 @@ git을 사용하다 브랜치 전체를 clone하지 않고 특정 브랜치 하�
 git clone -b {branch_name} --single-branch {저장소 URL}
 ex) git clone -b javajigi --single-branch https://github.com/javajigi/java-racingcar
 ```
+
+### 리모트 저장소 추가하기
+```
+git remote add --track master upstream https://github.com/norux/iamroot_utils.git
+```
