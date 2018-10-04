@@ -42,12 +42,20 @@ cat 명령을 사용하여 단순히 두 파일을 병합하고 pem 확장자를
 ```
 vi /etc/haproxy/haproxy.conf
 
-frontend https-frontend
+frontend https-in
         bind *:443 ssl crt /etc/haproxy/certs/ssl.pem
         reqadd X-Forwarded-Proto:\ https
 
         acl letsencrypt-acl path_beg /.well-known/acme-challenge/
         use_backend letsencrypt-backend if letsencrypt-acl
+
+        acl example_com hdr_end(host) -i www.example.com
+        use_backend example_cluster if example_com
+
+frontend http-in
+        bind *:80
+        mode http
+        http-request redirect prefix https://www.%[hdr(host)] code 301 if { hdr(host) -i example.com }
 
         acl example_com hdr_end(host) -i www.example.com
         use_backend example_cluster if example_com
