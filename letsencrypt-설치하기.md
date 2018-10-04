@@ -67,3 +67,19 @@ backend letsencrypt-backend
 10 01 * * * git clone https://github.com/certbot/certbot /opt/cerbot
 00 02 * * * /opt/certbot/certbot-auto renew >> /var/log/letsencrypt/le-renew.log
 ```
+
+※既に証明書等が保存されている状態で新しい証明書等を取得した場合には、シンボリックリンクのリンク先のパスが新しい証明書等に変更されます。
+※Apache や nginx などのWebサーバの設定で SSL/TLS の証明書等のファイルを指定する際に、シンボリックリンクで指定しておくと、証明書等の更新時にWebサーバの設定ファイルの書き換えが不要となります。
+
+#### 생성 인증서 종류
+* 서버 인증서 (공개 키)
+   /etc/letsencrypt/live/도메인이름/cert.pem
+* 중간 인증서
+   /etc/letsencrypt/live/도메인이름/chain.pem
+* 서버 인증서와 중간 인증서가 결합 된 파일
+   /etc/letsencrypt/live/도메인이름/fulllchain.pem
+* 비밀키
+   /etc/letsencrypt/live/도메인이름/privkey.pem
+
+※이미 증명 서류 등이 저장되어있는 상태로 새로운 증명서 등을 취득한 경우는 심볼릭링크의 링크패스가 새로운 인증서등으로 변경됩니다.
+※ 아파치 나 nginx 등의 웹 서버 설정에서 SSL/TLS의 인증서를 지정하는 경우, 심볼릭링크로 지정해 두면 인증서 등의 갱신할 때에 웹 서버의 설정 파일을 다시 쓸 필요가 없다. 
