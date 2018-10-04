@@ -31,6 +31,9 @@
    1. 설정파일 생성
       ```
       [uwsgi]
+      uid = www-data
+      gid = www-data
+      
       project = firstsite
       base = /home/user
       
@@ -94,6 +97,9 @@
    
        location = /favicon.ico { access_log off; log_not_found off; }
        location /static/ {
+           root /home/user/firstsite;
+       }
+       location /media/ {
            root /home/user/firstsite;
        }
    
