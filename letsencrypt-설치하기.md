@@ -68,9 +68,6 @@ backend letsencrypt-backend
 00 02 * * * /opt/certbot/certbot-auto renew >> /var/log/letsencrypt/le-renew.log
 ```
 
-※既に証明書等が保存されている状態で新しい証明書等を取得した場合には、シンボリックリンクのリンク先のパスが新しい証明書等に変更されます。
-※Apache や nginx などのWebサーバの設定で SSL/TLS の証明書等のファイルを指定する際に、シンボリックリンクで指定しておくと、証明書等の更新時にWebサーバの設定ファイルの書き換えが不要となります。
-
 #### 생성 인증서 종류
 * 서버 인증서 (공개 키)
    /etc/letsencrypt/live/도메인이름/cert.pem
