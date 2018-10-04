@@ -45,7 +45,8 @@
       processes = 5
       
       socket = %(base)/%(project)/%(project).sock
-      chmod-socket = 666
+      logto = /var/log/nginx/uwsgi.log
+      chmod-socket = 664
       vacuum = true
       ```
 
