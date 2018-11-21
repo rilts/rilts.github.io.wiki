@@ -24,3 +24,8 @@ ex) git clone -b javajigi --single-branch https://github.com/javajigi/java-racin
 ```
 git remote add --track master upstream https://github.com/norux/iamroot_utils.git
 ```
+
+### 브랜치간 소스 비교
+```
+git diff --stat --color master develop
+```
