@@ -41,3 +41,10 @@ host    all     all  0.0.0.0/32 md5
 local  postgres         peer 라는 줄이 있으면 지웁니다.
 
 다음 sudo service postgresql restart 또는 sudo /etc/init.d/postgresql restart로 재시작합니다.
+
+### 테이블 삭제 명령어
+```
+select 'drop table if exists "' || tablename || '" cascade;' 
+  from pg_tables
+ where schemaname = 'public';
+```
