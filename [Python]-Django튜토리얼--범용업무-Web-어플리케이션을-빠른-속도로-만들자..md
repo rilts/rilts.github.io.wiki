@@ -25,3 +25,39 @@ Django튜토리얼은 양질의 튜토리얼을 인터넷에서 읽을 수 있�
 샘플로 명부어플리케이션을 만들겠습니다.
 
 ** 화면 이미지 **
+
+![테스트](https://cdn-images-1.medium.com/max/800/1*vyKBu61QHx53kde8g_ANXg.png)
+
+모델에서 관리하는 것은 인물정보입니다.
+이 모델에 대해 아래 기능을 붙입니다.
+* 등록, 조회, 갱신, 삭제
+* 검색, 정렬, 페이지처리
+* 로그인, 유저관리 (Django 기본기능을 이용)
+
+나중에 기술하겠지만, 클래스베이스범용 뷰 는 모델 변경에 따라서 화면 출력항목도 변경되기 때문에 이것을 태스크 관리 툴이나 장부관리 툴로 쉽게 변경할 수 있습니다. 자유롭게 변경하세요.
+
+### 샘플코드
+
+Github에 프로젝트 샘플 코드를 올렸습니다.
+
+어플리케이션의 실행에는 사전에 python 설치가 필요합니다.
+
+다운로드후 터미널에서 프로젝트 폴더로 이동하여 아래 명령을 차례로 실행하면 어플르케이션이 시작됩니다. 브라우저에서 http://localhost:8000 으로 접근하여 createsuperuser로 입력한 ID, PASS를 사용해 로그인하세요.
+
+* Windows
+```
+python -m venv env
+env\Scripts\activate
+pip install -r requirements.txt
+manage.py migrate
+manage.py createsuperuser 
+manage.py runserver
+```
+* MacOS/Linux
+```
+python3 -m venv env
+source env/bin/activate
+pip install -r requirements.txt
+python manage.py migrate
+python manage.py createsuperuser 
+```
