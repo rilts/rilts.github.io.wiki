@@ -256,3 +256,197 @@ pip install 명령으로 django 이외의 추가 패키지를 인스톨 합니�
 |---|---|
 |django-crispy-forms|입력폼의 HTML을 Bootstrap에 맞춤|
 |django-filter| 검색 기능 추가|
+
+### 순서2. 설정 파일 편집
+
+[Django Girls Tutorial 해당 페이지]
+* [프로젝트를 작성하자](https://tutorial.djangogirls.org/ko/django_start_project/)의 Changing settings
+
+메인 설정 파일을 편집합니다.
+먼저 INSTALLED_APPS에 추가 한 패키지와 이번에 만들 app을 추가합니다.
+
+* project/settings.py
+```
+INSTALLED_APPS = [
+    'django.contrib.admin',
+    'django.contrib.auth',
+    'django.contrib.contenttypes',
+    'django.contrib.sessions',
+    'django.contrib.messages',
+    'django.contrib.staticfiles',
+    'crispy_forms',  #추가
+    'app', #추가
+]
+```
+
+다음은 로케일 설정을 변경합니다.
+"Internationalization"절을 찾아 LANGUAGE_CODE과 TIME_ZONE을 변경합니다. 이제 관리사이트나 오류 메시지가 한국어로 나옵니다.
+
+```
+# Internationalization
+# https://docs.djangoproject.com/en/2.1/topics/i18n/
+
+LANGUAGE_CODE = 'ko-KR'
+
+TIME_ZONE = 'Asia/Seoul'
+```
+
+마지막 추가분입니다. 파일의 마지막에 다음 내용을 추가합니다.
+
+```
+# 관리사이트의 로그인 기능을 통상의 로그인기능으로 사용
+LOGIN_URL='admin:login'
+LOGOUT_REDIRECT_URL='/'
+
+# django-crispy-forms 설정
+CRISPY_TEMPLATE_PACK = 'bootstrap4'
+```
+
+### 순서3. 모델 작성
+[Django Girls Tutorial 해당 페이지]
+* [Django 모델](https://tutorial.djangogirls.org/ko/django_models/)
+
+`app/models.py`를 편집하여 모델을 정의합니다.
+
+명부어플리케이션이기 때문에 이름·연령·성별·비고·등록일을 정의했습니다.
+
+```
+app/models.py
+
+
+from django.db import models
+from django.core import validators
+
+
+class Item(models.Model):
+
+    SEX_CHOICES = (
+        (1, '남성'),
+        (2, '여성'),
+    )
+
+    name = models.CharField(
+        verbose_name='이름',
+        max_length=200,
+    )
+    age = models.IntegerField(
+        verbose_name='연령',
+        validators=[validators.MinValueValidator(1)],
+        blank=True,
+        null=True,
+    )
+    sex = models.IntegerField(
+        verbose_name='성별',
+        choices=SEX_CHOICES,
+        default=1
+    )
+    memo = models.TextField(
+        verbose_name='비고',
+        max_length=300,
+        blank=True,
+        null=True,
+    )
+    created_at = models.DateTimeField(
+        verbose_name='등록일',
+        auto_now_add=True
+    )
+
+    # 이하는 관리사이트상의 표시설정
+    def __str__(self):
+        return self.name
+
+    class Meta:
+        verbose_name = '아이템'
+        verbose_name_plural = '아이템'
+
+```
+
+필드의 종류는 바로 알수 있도록 하고 여기에서 사용한 각 옵션에 대한 설명은 다음과 같습니다.
+
+|옵션|설명|
+|-|-|
+|auto_now_add|추가시에 현재시간을 설정|
+|blank|입력필수(디폴트 True 임을 주의)|
+|choices|선택지의 자동생성|
+|default|디폴트값|
+|max_length|문자길이|
+|validators|밸리데이션추가|
+|verbose_name|폼 자동생성시 표시명|
+
+그 외에도 많은 필드와 옵션을 사용할 수 있습니다. 자세한 내용은 공식 사이트를 참조하십시오.
+
+[공식사이트 모델 필드 일람](https://docs.djangoproject.com/ko/2.1/ref/models/fields/#field-types)
+
+### 순서4. 데이터베이스작성
+[Django Girls Tutorial 해당 페이지]
+* [Django 모델](https://tutorial.djangogirls.org/ko/django_models/)의 데이터베이스에 모델을 위한 테이블 만들기
+
+모델 정의후에 데이타베이스 작성을 실행합니다.
+
+마이그레이션 커멘드를 실행해 주세요.
+
+[마이그레이션 설명문서]()
+<!--- https://qiita.com/okoppe8/items/c9f8372d5ac9a9679396 --->
+
+커맨드
+```
+manage.py makemigrations
+manage.py migrate
+```
+
+디폴트로 sqlite3 파일이 프로젝트 아래에 생성됩니다.
+
+Django는 sqlite3 이외에 PostgreSQL·MySQL·Oracle에 대응하고 있습니다.
+
+데이터베이스 서버를 사용하고 싶은 경우 project/settings.py의 "DATABASES"을 변경합니다. 각 데이터베이스의 설정 방법은 공식 사이트에 있습니다.
+
+[공식 사이트 데이타베이스 설정](https://docs.djangoproject.com/ko/2.1/ref/databases/)
+
+### 순서5. 관리사이트용 설정
+[Django Girls Tutorial 해당 페이지]
+* [로그인 페이지 만들기](https://tutorial.djangogirls.org/ko/django_admin/)
+
+아래에서 Django 관리 사이트도 설정합니다.
+`app/admin.py`와 `app/apps.py`을 편집하십시오.
+admin.py에서 관리 모델의 등록, app/apps.py에서 app 이름의 표시를 변경합니다.
+
+```
+app/admin.py
+
+
+from django.contrib import admin
+from .models import Item
+
+@admin.register(Item)
+class ItemAdmin(admin.ModelAdmin):
+    pass
+```
+```
+app/apps.py
+
+
+from django.apps import AppConfig
+
+class SampleAppConfig(AppConfig):
+    name = 'app'
+    verbose_name = '어플리케이션'
+```
+
+데이터베이스에 관리자유저를 만듭니다. 다음 명령을 실행하여 ID와 PASS를 설정합니다.
+
+커맨드
+```
+manage.py createsuperuser
+```
+
+완료후 개발서버를 기동합니다.
+커맨드
+```
+manage.py runserver
+```
+
+브라우저에서 http://localhost:8000/admin/ 에 액세스하십시오.
+
+로그인 화면에서 방금 전에 설정한 ID와 PASS를 사용합니다.
+
+설정이 잘못되지 않으면 다음과 같이 메뉴가 나타납니다 "아이템"링크에서 신규 아이템을 만들 수 있습니다.
