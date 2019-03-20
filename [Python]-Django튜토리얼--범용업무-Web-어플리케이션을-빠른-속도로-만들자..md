@@ -450,3 +450,183 @@ manage.py runserver
 로그인 화면에서 방금 전에 설정한 ID와 PASS를 사용합니다.
 
 설정이 잘못되지 않으면 다음과 같이 메뉴가 나타납니다 "아이템"링크에서 신규 아이템을 만들 수 있습니다.
+
+![신규아이템](https://drive.google.com/file/d/13IhlaO8J7lTRRqVyUE2e895crXJfscPy/view?usp=sharing)
+
+덧붙여서 관리 사이트는 매우 유용하고, 이 문서에서 만드는 내용 정도라면 어플리케이션은 만들지 않고도 운용할 수 있는 정도입니다.
+
+## 순서6. 폼 작성
+[Django Girls Tutorial 해당 페이지]
+* [폼 만들기](https://tutorial.djangogirls.org/ko/django_forms/)
+* [여기도 참고로]()
+<!--- https://qiita.com/okoppe8/items/b8b110803a89b09b00bd --->
+
+입력 폼을 생성하는 설정 클래스를 정의합니다. 여기에서 설정한 내용은 Item 모델의 원래 설정에 추가하여 그대로 위의 이미지의 빨간색 부분에 반영됩니다.
+
+여기에서는 HTML 태그에 속성 추가, 성별의 선택을 셀렉트박스에서 라디오 버튼으로 변경합니다.
+
+`app/forms.py`
+
+```
+from django import forms
+from .models import Item
+
+
+class ItemForm(forms.ModelForm):
+
+    class Meta:
+        model = Item
+        fields = ('name','age','sex','memo')
+        widgets = {
+                    'name': forms.TextInput(attrs={'placeholder':'記入例：山田　太郎'}),
+                    'age': forms.NumberInput(attrs={'min':1}),
+                    'sex': forms.RadioSelect(),
+                    'memo': forms.Textarea(attrs={'rows':4}),
+                  }
+```
+
+이번에는 등록화면과 갱신화면에서 동일한 폼을 사용하지만, 다른 폼을 사용하고자 할 때는 여기에서 따로따로 정의하고 뷰 정의에서 각각의 폼을 참조합니다.
+
+## 순서7. 필터 작성
+
+검색 폼을 생성하는 설정 클래스를 정의합니다.
+
+이 클래스는 추가 패키지 "django-filter"의 설정입니다. 여기에 정의된 내용은 검색 목록 화면의 검색 폼에 반영됩니다.
+
+django-filter에서는 디폴트 검색 조건은 완전일치 입니다. 이대로는 사용하기 어렵기 때문에 다음 샘플에서는 부분 일치로 변경합니다. 필터 때와 달리 모델의 필드와 같은 이름의 필드를 정의하고 설정을 재정의하는 방법을 취하고 있습니다.
+
+order_by라는 필드를 정의하면 검색 이외에 순서를 지정할 수 있습니다.
+
+django-filter에 대한 다음 문서를 참조하십시오.
+
+[Django REST framework에서 django-filter를 사용하기]()
+<!--- https://qiita.com/okoppe8/items/77f7f91f6878e3f324cc#フィルタの定義 --->
+
+`app/filters.py`
+```
+from django_filters import filters
+from django_filters import FilterSet
+from .models import Item
+
+
+class MyOrderingFilter(filters.OrderingFilter):
+    descending_fmt = '%s （내림차순）'
+
+
+class ItemFilter(FilterSet):
+
+    name = filters.CharFilter(label='이름', lookup_expr='contains')
+    memo = filters.CharFilter(label='비고', lookup_expr='contains')
+
+    order_by = MyOrderingFilter(
+        # tuple-mapping retains order
+        fields=(
+            ('name', 'name'),
+            ('age', 'age'),
+        ),
+        field_labels={
+            'name': '이름',
+            'age': '연령',
+        },
+        label='정렬순서'
+    )
+
+    class Meta:
+
+        model = Item
+        fields = ('name', 'sex', 'memo',)
+```
+
+
+## 순서8. 뷰 작성
+[Django Girls Tutorial 해당 페이지]
+* [Django 뷰란 무엇인가?](https://tutorial.djangogirls.org/ko/django_views/)
+
+여기에서 클래스 기반 범용 뷰를 사용하고 있습니다.
+
+클래스 기반 범용 뷰는 내장된 것으로 상당한 수가 있습니다만, 이번에는 다음의 다섯 가지를 사용합니다. FilterView는 추가 패키지 django-filter 것입니다.
+
+참고:[클래스기반 범용 뷰의 일람](https://docs.djangoproject.com/ko/2.1/ref/class-based-views/)
+
+|역할|클래스명|요구하는URL|HTTP메소드|
+|-|-|-|-|
+|검색목록화면|FilterView|/page/|GET|
+|상세화면|DetailView|/page/id|GET|
+|등록화면|CreateView|/page/|GET,POST|
+|갱신화면|UpdateView|/page/id|GET,POST|
+|삭제화면|DeleteView|/page/id|GET,POST|
+
+### app/views.py 작성
+
+views.py에 뷰를 정의합니다.
+
+앞서 언급한 5개의 클래스 기반 범용 뷰를 상속한 클래스를 만듦니다.
+
+각 뷰에서 `LoginRequiredMixin`라는 클래스를 상속하고 있습니다 만, 이것은 로그인하지 않은 사용자가 액세스할 때 로그인 화면으로 전환시키는 설정을 추가하는 것입니다.
+
+FilterView에 로직이 있지만, 상세 페이지에서 목록 페이지로 돌아올 때 검색 조건을 유지하고 다시 표시하기위한 처리입니다.
+
+`app/views.py`
+```
+from django.contrib.auth.mixins import LoginRequiredMixin
+from django.urls import reverse_lazy
+from django.views.generic import ListView, DetailView
+from django.views.generic.edit import CreateView, UpdateView, DeleteView
+from django_filters.views import FilterView
+
+from .models import Item
+from .filters import ItemFilter
+from .forms import ItemForm
+
+
+# Create your views here.
+# 검색목록화면
+class ItemFilterView(LoginRequiredMixin, FilterView):
+    model = Item
+    filterset_class = ItemFilter
+    # 디폴트 정렬순서를 새로운 순으로 한다
+    queryset = Item.objects.all().order_by('-created_at')
+
+    # 쿼리 미지정시에는 전건 검색을 하기위해 아래 옵션을 지정（django-filter2.0이후）
+    strict = False
+
+    # 1페이지당의 표시건수
+    paginate_by = 10
+
+    # 검색조건을 세션에 저장 or 꺼내기
+    def get(self, request, **kwargs):
+        if request.GET:
+            request.session['query'] = request.GET
+        else:
+            request.GET = request.GET.copy()
+            if 'query' in request.session.keys():
+                for key in request.session['query'].keys():
+                    request.GET[key] = request.session['query'][key]
+
+        return super().get(request, **kwargs)
+
+
+# 詳細画面
+class ItemDetailView(LoginRequiredMixin, DetailView):
+    model = Item
+
+
+# 登録画面
+class ItemCreateView(LoginRequiredMixin, CreateView):
+    model = Item
+    form_class = ItemForm
+    success_url = reverse_lazy('index')
+
+
+# 更新画面
+class ItemUpdateView(LoginRequiredMixin, UpdateView):
+    model = Item
+    form_class = ItemForm
+    success_url = reverse_lazy('index')
+
+
+# 削除画面
+class ItemDeleteView(LoginRequiredMixin, DeleteView):
+    model = Item
+    success_url = reverse_lazy('index')
+```
