@@ -546,7 +546,7 @@ class ItemFilter(FilterSet):
 
 클래스 기반 범용 뷰는 내장된 것으로 상당한 수가 있습니다만, 이번에는 다음의 다섯 가지를 사용합니다. FilterView는 추가 패키지 django-filter 것입니다.
 
-참고:[클래스기반 범용 뷰의 일람](https://docs.djangoproject.com/ko/2.1/ref/class-based-views/)
+참고 : [클래스기반 범용 뷰의 일람](https://docs.djangoproject.com/ko/2.1/ref/class-based-views/)
 
 |역할|클래스명|요구하는URL|HTTP메소드|
 |-|-|-|-|
@@ -606,27 +606,32 @@ class ItemFilterView(LoginRequiredMixin, FilterView):
         return super().get(request, **kwargs)
 
 
-# 詳細画面
+# 상세화면
 class ItemDetailView(LoginRequiredMixin, DetailView):
     model = Item
 
 
-# 登録画面
+# 등록화면
 class ItemCreateView(LoginRequiredMixin, CreateView):
     model = Item
     form_class = ItemForm
     success_url = reverse_lazy('index')
 
 
-# 更新画面
+# 갱신화면
 class ItemUpdateView(LoginRequiredMixin, UpdateView):
     model = Item
     form_class = ItemForm
     success_url = reverse_lazy('index')
 
 
-# 削除画面
+# 삭제화면
 class ItemDeleteView(LoginRequiredMixin, DeleteView):
     model = Item
     success_url = reverse_lazy('index')
 ```
+
+### app/urls.py 작성
+[Django Girls Tutorial 해당 페이지]
+* [Django urls란 무엇인가?](https://tutorial.djangogirls.org/ko/django_urls/)
+
