@@ -635,3 +635,513 @@ class ItemDeleteView(LoginRequiredMixin, DeleteView):
 [Django Girls Tutorial 해당 페이지]
 * [Django urls란 무엇인가?](https://tutorial.djangogirls.org/ko/django_urls/)
 
+View 정의 후에 클래스 기반 범용 뷰로 라우팅을 설정합니다.
+
+`app/urls.py`
+```
+from django.urls import path
+from .views import ItemFilterView, ItemDetailView, ItemCreateView, ItemUpdateView, ItemDeleteView
+
+
+urlpatterns = [
+    # 목록화면
+    path('',  ItemFilterView.as_view(), name='index'),
+    # 상세화면
+    path('detail/<int:pk>/', ItemDetailView.as_view(), name='detail'),
+    # 등록화면
+    path('create/', ItemCreateView.as_view(), name='create'),
+    # 갱신화면
+    path('update/<int:pk>/', ItemUpdateView.as_view(), name='update'),
+    # 삭제화면
+    path('delete/<int:pk>/', ItemDeleteView.as_view(), name='delete'),
+]
+```
+
+### project/urls.py 편집
+라우팅 설정을 합니다. 관리기능(admin)은 그대로 두고 사이트로 접근을 어플리케이션으로 라우팅합니다.
+```
+project/urls.py
+
+
+from django.contrib import admin
+from django.urls import path, include 
+
+urlpatterns = [
+    path('admin/', admin.site.urls),
+    path('', include('app.urls')),
+]
+```
+
+이것으로 사이트로의 접근이 각 클래스 기반 범용 뷰에 라우팅되도록 되었습니다.
+
+## 순서9. 템플릿 작성
+[Django Girls Tutorial 해당 페이지]
+* [템플릿에 표시하기](https://tutorial.djangogirls.org/ko/django_templates/)
+* [CSS로 이쁘게 하기](https://tutorial.djangogirls.org/ko/css/)
+* [템플릿 확장하기](https://tutorial.djangogirls.org/ko/template_extending/)
+* [어플리케이션 확장하기](https://tutorial.djangogirls.org/ko/extend_your_application/)
+
+### 템플릿 작성 기본방침
+Django의 표준 템플릿은 확장자 ".html"파일에서 `{{}}`또는 `{%%}`을 사용하여 처리를 포함 형식입니다. 템플릿을 부품화하여 하나의 페이지에서 여러 템플릿을 호출 할 수 있습니다.
+
+일반적인 기본 방침으로는 html 파일의 내용을 body 태그의 바깥 쪽과 안쪽에 나누어 바깥쪽(HEAD 태그와 공통으로 읽는 Javascript 라이브러리 기술)을 "_base.html"라는 이름의 공통 템플릿으로, 안쪽 부분을 개별로 만들어가는 것입니다.
+
+### 템플릿 태그
+템플릿에서 모델의 값을 이용할 때 bool 값을 "참 : 거짓" 으로 표시를 변환하거나 로그인 유저의 이름을 표시하거나 다양한 기능을 제공하는 것이 템플릿 태그입니다.
+
+내장 템플릿 태그도 꽤 많은 수가 있습니다. 또한 스스로 만들 수도 있습니다.
+
+표시상의 문제는 템플릿 태그를 공부하면 해결하는 경우가 많기 때문에 우선 공식 사이트의 설명을 읽어 보자.
+
+공식사이트 : [내장 템플릿 목록](https://docs.djangoproject.com/ko/2.1/ref/templates/builtins/)
+
+이번 샘플에서는 아래 템플릿태크를 사용하고 있습니다.
+
+|템플릿명|설명|
+|-|-|
+|date|날짜형 표시 포맷을 지정|
+|linebreaksbr|개행을 `<br>`로 변경|
+|get_FOO_display|choices표시값을 사용(태그아님)|
+
+### 클래스기반 범용 뷰의 디폴트 템플릿명
+클래스 기반 범용 뷰에서 `template`을 정의하지 않는 경우, Model에서 지정한 모델명에 붙은 파일 명의 템플릿이 호출됩니다. 그 명명 규칙에 따라 템플릿을 app/templates/app/ 아래에 배치합니다.
+
+|기능|클래스명|템플릿명|
+|-|-|-|
+|검색목록화면|FilterView|item_filter.html|
+|상세화면|DetailView|item_detail.html|
+|등록화면|CreateView|item_form.html|
+|갱신화면|UpdateView|item_form.html|
+|삭제화면|DeleteView|item_confirm_delete.html|
+
+※ [item]는 Model 필드에서 지정한 클래스명. 다른 모델명의 경우 대체합니다.
+
+### 페이징기능에 대해서
+페이징 기능은 여기의 사이트를 참고했습니다.
+
+[ganbaruyo.net 페이징 기능 추가 [Django]]()
+<!--- https://ganbaruyo.net/details/add-pagination-to-django-class-base-view/ --->
+
+그러나 이대로는 사전에 검색을 했을 경우, 페이지 이동시에 검색 변수를 받을 수 없는 문제가 있습니다.
+
+이것에 대해서도 해결책이 있었습니다. 이 사이트의 내용을 그대로 사용하겠습니다.
+
+[AWS/PHP/Python 미니메모 Django의 paginate에 GET 변수 전달 기능 추가]()
+<!--- http://hideharaaws.hatenablog.com/entry/2015/01/16/002813 --->
+
+이 내용에 근거 해 작성한 것이 다음의 코드입니다.
+
+`·app/templatetags/item_extras.py`
+```
+from django import template
+
+register = template.Library()
+
+@register.simple_tag
+def url_replace(request, field, value):
+    dict_ = request.GET.copy()
+    dict_[field] = value
+    return dict_.urlencode()
+```
+여기에 정의 된 'url_replace'을 '_pagination.html'에서 사용하고 있습니다.
+
+### 샘플코드
+
+`・app/templates/app/_base.html`
+
+공통템플릿
+```
+{% load static %}
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <!-- Required meta tags always come first -->
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta http-equiv="x-ua-compatible" content="ie=edge">
+    <title>어플리케이션명</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-Gn5384xqQ1aoWXA+058RXPxPg6fy4IWvTNh0E263XmFcJlSAwiGgFAW/dAiS6JXm"
+        crossorigin="anonymous">
+    <link href="{% static "app/css/app.css" %}" rel="stylesheet">
+</head>
+
+<body>
+    <nav class="navbar navbar-expand-lg navbar-light bg-light">
+        <a class="navbar-brand" href="#">어플리케이션명</a>
+        <button type="button" class="navbar-toggler" data-toggle="collapse" data-target="#Navber" aria-controls="Navber" aria-expanded="false"
+            aria-label="내비게이션의 전환">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="Navber">
+            <ul class="navbar-nav mr-auto">
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'admin:index'%}">관리사이트</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'admin:logout'%}">로그아웃</a>
+                </li>
+            </ul>
+        </div>
+        <!-- /.navbar-collapse -->
+    </nav>
+    {% block content %} 
+    {% endblock %}
+
+    <!-- jQuery first, then Tether, then Bootstrap JS. -->
+    <script src="https://code.jquery.com/jquery-3.3.1.min.js" integrity="sha256-FgpCb/KJQlLNfOu91ta32o/NMZxltwRo8QtmkMRdAu8="
+        crossorigin="anonymous"></script>
+    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.0.0/js/bootstrap.min.js"></script>
+    <script src="{% static "app/js/plugins/responsive-paginate.js" %}"></script>
+    <script src="{% static "app/js/app.js" %}"></script>
+</body>
+
+</html>
+```
+
+`・app/templates/app/_pagination.html`
+페이징 기능 부분
+```
+{% load item_extras %}
+<ul class="pagination">
+    {% if page_obj.has_previous %}
+        <li class="page-item pagination-prev">
+            <a class="page-link" href="?{% url_replace request 'page' page_obj.previous_page_number %}">&laquo;</a>
+        </li>
+    {% else %}
+        <li class="disabled page-item pagination-next">
+            <span class="page-link">&laquo;</span>
+        </li>
+    {% endif %}
+    {% for page in page_obj.paginator.page_range %}
+        {% if page %}
+            {% ifequal page page_obj.number %}
+                <li class="active page-item">
+                    <span class="page-link">{{ page }}
+                        <span class="page-link sr-only">(current)</span>
+                    </span>
+                </li>
+            {% else %}
+                <li class="page-item">
+                    <a class="page-link" href="?{% url_replace request 'page' page %}">{{ page }}</a>
+                </li>
+            {% endifequal %}
+        {% endif %}
+    {% endfor %}
+    {% if page_obj.has_next %}
+        <li class="page-item pagination-next">
+            <a class="page-link" href="?{% url_replace request 'page' page_obj.next_page_number %}">&raquo;</a>
+        </li>
+    {% else %}
+        <li class="disabled page-item pagination-next">
+            <span class="page-link ">&raquo;</span>
+        </li>
+    {% endif %}
+</ul>
+```
+
+`・app/templates/app/item_card.html`
+데이터 상세를 표시 상세화면과 삭제화면에서 공통으로 이용
+```
+<div class="row">
+    <div class="col-3">
+        <p>이름</p>
+    </div>
+    <div class="col-9">
+        <p>{{ item.name }}</p>
+    </div>
+</div>
+<div class="row">
+    <div class="col-3">
+        <p>연령</p>
+    </div>
+    <div class="col-9">
+        <p>{{ item.age }}</p>
+    </div>
+</div>
+<div class="row">
+    <div class="col-3">
+        <p>성별</p>
+    </div>
+    <div class="col-9">
+        <p>{{ item.get_sex_display }}</p>
+    </div>
+</div>
+<div class="row">
+    <div class="col-3">
+        <p>비고</p>
+    </div>
+    <div class="col-9">
+        <p>{{ item.memo|linebreaksbr }}</p>
+    </div>
+</div>
+<div class="row">
+    <div class="col-3">
+        <p>등록일</p>
+    </div>
+    <div class="col-9">
+        <p>{{ item.created_at|date:"Y/m/d G:i:s" }}</p>
+    </div>
+</div>
+```
+
+`・app/templates/app/item_confirm_delete.html`
+삭제화면
+```
+{% extends "./_base.html" %}
+<!--  -->
+{% block content %}
+<div class="container">
+    <h2 class="text-center">데이타삭제</h2>
+    <p>이 데이터를 삭제합니다. 계속 하시겠습니까?</p>
+
+    <form action="" method="post">
+        {% csrf_token %}
+        <div class="row">
+            <div class="col-12">
+                <div class="float-right">
+                    <a class="btn btn-outline-secondary" href="{% url 'index' %}">돌아가기</a>
+                    <input type="submit" class="btn btn-outline-secondary" value="삭제" />
+                </div>
+            </div>
+        </div>
+        {% include "./item_card.html" %}
+        <div class="row">
+            <div class="col-12">
+                <div class="float-right">
+                    <a class="btn btn-outline-secondary" href="{% url 'index' %}">돌아가기</a>
+                    <input type="submit" class="btn btn-outline-secondary" value="삭제" />
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}
+```
+
+`・app/templates/app/item_detail.html`
+상세화면
+```
+{% extends "./_base.html" %}
+{% block content %}
+<div class="container">
+    <h2 class="text-center">상세표시</h2>
+    <div class="row">
+        <div class="col-12">
+            <a class="btn btn-outline-secondary float-right" href="{% url 'index' %}">돌아가기</a>
+        </div>
+    </div>
+    <!--  -->
+    {% include "./item_card.html" %}
+    <div class="row">
+        <div class="col-12">
+            <a class="btn btn-outline-secondary float-right" href="{% url 'index' %}">돌아가기</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+```
+
+`・app/templates/app/item_filter.html`
+검색 목록 화면
+```
+{% extends "./_base.html" %}
+{% block content %} 
+{% load crispy_forms_tags %}
+<div class="container">
+    <div id="myModal" class="modal fade" tabindex="-1" role="dialog">
+        <div class="modal-dialog" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">검색조건</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="닫기">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <form id="filter" method="get">
+                    <div class="modal-body">
+                        {{filter.form|crispy}}
+                    </div>
+                </form>
+                <div class="modal-footer">
+                    <a class="btn btn-outline-secondary" data-dismiss="modal">돌아가기</a>
+                    <button type="submit" class="btn btn-outline-secondary" form="filter">검색</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-12">
+            <a class="btn btn-secondary filtered" style="visibility:hidden" href="/?page=1">검색 해제</a>
+            <div class="float-right">
+                <a class="btn btn-outline-secondary" href="{% url 'create' %}">신규</a>
+                <a class="btn btn-outline-secondary" data-toggle="modal" data-target="#myModal" href="#">검색</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="row" >
+        <div class="col-12">
+            {% include "./_pagination.html" %}
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <ul class="list-group">
+                {% for item in item_list %}
+                <li class="list-group-item">
+                    <div class="row">
+                        <div class="col-3">
+                            <p>이름</p>
+                        </div>
+                        <div class="col-9">
+                            <p>{{ item.name }}</p>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-3">
+                            <p>등록일</p>
+                        </div>
+                        <div class="col-9">
+                            <p>{{item.created_at|date:"Y/m/d G:i:s"}}</p>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-12">
+                            <div class="float-right">
+                                <a class="btn btn-outline-secondary " href="{% url 'detail' item.pk %}">상세</a>
+                                <a class="btn btn-outline-secondary " href="{% url 'update' item.pk %}">편집</a>
+                                <a class="btn btn-outline-secondary " href="{% url 'delete' item.pk %}">삭제</a>
+                            </div>
+                        </div>
+                    </div>
+                </li>
+                {% empty %}
+                <li class="list-group-item">
+                    대상 데이터가 없습니다.
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+    <div class="row" >
+        <div class="col-12">
+            <div class="float-right">
+                <a class="btn btn-outline-secondary" href="{% url 'create' %}">신규</a>
+                <a class="btn btn-outline-secondary" data-toggle="modal" data-target="#myModal" href="#">검색</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+```
+
+`・app/templates/app/item_form.html`
+등록화면, 갱신화면 (공통)
+
+```
+{% extends "./_base.html" %}
+{% load crispy_forms_tags %}
+{% block content %}
+{{ form.certifications.errors }}
+<div class="container">
+    <div class="row">
+        <div class="col-12">
+            <h2 class="text-center">데이타입력</h2>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-12">
+            <div class="float-right">
+                <a class="btn btn-outline-secondary" href="{% url 'index' %}">돌아가기</a>
+                <a class="btn btn-outline-secondary save" href="#">저장</a>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-12">
+            <form method="post" id="myform">
+                {%crispy form%}
+            </form>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-12">
+            <div class="float-right">
+                <a class="btn btn-outline-secondary" href="{% url 'index' %}">돌아가기</a>
+                <a class="btn btn-outline-secondary save" href="#">저장</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+```
+
+공통 css/js
+
+`・app/static/app/css/app.css`
+```
+.row{
+    margin-top:3px;
+    margin-bottom:3px;
+}
+```
+
+### rPage에 대해
+
+페이지 네이션 (특정 페이지로 링크)이 많을 때 화면 폭에서 넘치는 분을 자동으로 생략 플러그인입니다.
+
+`app/static/app/js/app.js`
+
+```
+// 입력폼에서 리턴키 입력시에 송신시키지 않음
+$('#myform').on('sumbit', function (e) {
+    e.preventDefault();
+})
+
+// 연속 송신 방지
+$('.save').on('click', function (e) {
+    $('.save').addClass('disabled');
+    $('#myform').submit();
+})
+
+// 검색 해제 의 표시제어
+conditions = $('#filter').serializeArray();
+$.each(conditions, function(){
+    if(this.value){
+        $('.filtered').css('visibility','visible')
+    }
+})
+
+// 페이징의 REST 대응
+// https://auxiliary.github.io/rpage/
+$(".pagination").rPage();
+```
+
+이상으로 어플리케이션 작성이 완료됩니다.
+
+## 샘플 어플리케이션 사용 방법
+이 어플리케이션의 운영방법에 대해서 간단히 설명합니다.
+
+### 유저 작성
+우선 createsuperuser로 작성한 유저로 로그인합니다. 어플리케이션이 표시되면 상단 메뉴의 관리사이트를 클릭합니다.
+
+그 후, 관리사이트의 유저 추가를 클릭하고 이용할 사람만큼의 유저를 작성합시다.
+
+유저정보의 설정에서는 반드시 "스태프 권한"에 체크해 주세요. 샘플어플리케이션에서는 관리사이트어플리케이션 로그인화면을 통상의 로그인 기능으로서 사용하기 때문에 이 설정이 필요합니다.
+
+각자가 로그인 화면을 구현한다면 "직원 권한"은 필요하지 않습니다. 구현할 로그인 화면을 만드는 방법은 다음 기사를 참고해 주세요.
+[Django2에서 사용자 인증 (로그인 인증)를 구현하는 튜토리얼 -2- 가입 및 로그인 로그 아웃]()
+<!--- https://it-engineer-lab.com/archives/544 --->
+[Django에서 로그인 처리 만들기]()
+<!--- https://qiita.com/maueki/items/d28fd2a170d42e745376 --->
+[narito 블로그 Django 로그인 화면을 직접 만들기]()
+<!--- https://torina.top/detail/222/ --->
+
+### 패스워드 변경
+사용자 생성 후 각 사용자로 로그인하도록 요청합니다.
+
+스태프유저는 아무런 권한도 없는 경우에도 암호 변경만은 가능합니다. 아래 링크를 변경할 수 있습니다.
